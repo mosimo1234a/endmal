@@ -36,7 +36,7 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('submit_word', (word) => {
+socket.on('submit_word', (word) => {
         let roomCode = socket.roomCode;
         if (!roomCode || !rooms[roomCode]) return;
         let room = rooms[roomCode];
@@ -48,8 +48,11 @@ io.on('connection', (socket) => {
         }
 
         word = word.trim();
-        if (word.length < 2) {
-            socket.emit('error_msg', '두 글자 이상 입력해주세요!');
+
+        // 💡 [추가] 순수 한글 2글자 이상인지 검증 (영어, 특수문자 차단)
+        const koreanRegex = /^[가-힣]{2,}$/;
+        if (!koreanRegex.test(word)) {
+            socket.emit('error_msg', '2글자 이상의 한글만 입력할 수 있습니다!');
             return;
         }
 
